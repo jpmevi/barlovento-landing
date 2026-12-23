@@ -415,13 +415,16 @@ export class Renderer {
         w0 = w1;
       }
     }
-    for (let i = BOW_EVERY; i <= last; i += BOW_EVERY) {
+    // A short tail carries fewer bows, not a crowd of them.
+    const length = (dist(tail[0], tail[1]) * tail.length) / f.radius;
+    const every = length < 1.3 ? BOW_EVERY * 2 : BOW_EVERY;
+    for (let i = every; i <= last; i += every) {
       const a = tail[i - 1];
       const b = tail[i];
       if (!a || !b) continue;
       const wobble = Math.sin(f.time * 4 + i) * 0.18;
       const pts = bow(b, Math.atan2(b[1] - a[1], b[0] - a[0]) + wobble, f.radius * (0.14 - i * 0.0018));
-      const c = this.colors[(i / BOW_EVERY) % 2 === 0 ? 1 : 0];
+      const c = this.colors[(i / every) % 2 === 0 ? 1 : 0];
       const dim: RGB = [c[0] * 0.86, c[1] * 0.86, c[2] * 0.86];
       pts.forEach((p, j) => this.vertex(p[0], p[1], j < 3 ? c : dim, alpha));
     }

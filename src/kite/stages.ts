@@ -82,7 +82,7 @@ export const STAGES: Record<StageName, Stage> = {
   design: { ...FLYING, pose: { pitch: 0.12, yaw: -0.1, roll: 0.05 }, air: 0.45, guide: 12, tailLength: 1.5, fade: 1 },
   wind: { ...FLYING, guide: 1.6, gale: 1, tailLength: 2.7 },
   care: { ...FLYING, guide: 4, tailLength: 2.4, fade: 1 },
-  book: { ...FLYING, pose: { pitch: 0.24, yaw: 0.22, roll: -0.12 }, guide: 14, tailLength: 1.7 },
+  book: { ...FLYING, pose: { pitch: 0.24, yaw: 0.22, roll: -0.12 }, guide: 14, tailLength: 1 },
 };
 
 const ease = (x: number) => {

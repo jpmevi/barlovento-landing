@@ -17,7 +17,7 @@
 .pin > * { position: absolute; }
 .pin button { pointer-events: auto; }
 .build h2 { top: clamp(28px, 6svh, 72px); left: var(--gut); font-size: var(--step-2); max-width: 15ch; }
-.slot-build { right: 3vw; top: 50%; translate: 0 -50%; width: min(56vw, 96svh); aspect-ratio: 1; }
+.slot-build { right: 2vw; top: 50%; translate: 0 -50%; width: min(53vw, 96svh); aspect-ratio: 1; }
 .steps { left: var(--gut); bottom: clamp(120px, 19svh, 190px); width: min(44vw, 760px); display: grid; }
 .steps li { grid-area: 1 / 1; align-self: end; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity 140ms ease, transform 0s 140ms, visibility 0s 140ms; }
 .steps li[data-past="true"] { transform: translateY(-18px); }

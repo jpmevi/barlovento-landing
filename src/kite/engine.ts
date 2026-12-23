@@ -193,7 +193,7 @@ export class Engine {
         const run = Math.max(1, sec.height - h);
         const q = Math.min(1, Math.max(0, -sec.top / run)) * 6;
         const at = this.still ? Math.min(6, Math.floor(q * 0.999) + 1) : dwell(q);
-        stage = { ...stage, ...assembled(at) };
+        stage = { ...stage, ...assembled(at), ...(this.narrow ? { tailLength: 0.7, fade: 1 } : {}) };
       }
       if (slot.name === "hero" && this.narrow) stage = { ...stage, pose: REST_NARROW };
       if (slot.name === "design" && this.narrow) stage = { ...stage, tailLength: 0.85 };
@@ -235,7 +235,8 @@ export class Engine {
         stage: blend(out.stage, t.stage, k),
         x: m(out.x, t.x),
         y: m(out.y, t.y),
-        radius: m(out.radius, t.radius),
+        // Smaller while it travels: it flies away and comes back, and covers less text.
+        radius: m(out.radius, t.radius) * (1 - (this.narrow ? 0.42 : 0.18) * 4 * k * (1 - k)),
         ax: m(out.ax, t.ax),
         ay: m(out.ay, t.ay),
         opacity: 1,
