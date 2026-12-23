@@ -1,0 +1,38 @@
+.print-only { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  :root { --step-0: 10.5pt; --step-1: 11.5pt; --step-2: 17pt; --step-3: 21pt; --step-4: 25pt; }
+  html, body { background: #fff; color: #000; }
+  .flight, .dock, .header nav, .header-tools, .rays, .hero-actions, .slot, .controls, .stepper, .wind, .book, .skip, noscript { display: none !important; }
+  .sheet { background: none; color: #000; padding: 0; }
+  .sheet::before, .sheet::after { display: none; }
+  .wrap, .header { padding: 0; }
+  .hero { min-height: 0; }
+  .hero-grid, .parts-grid, .design-grid, .care-grid { display: block; }
+  .hero-text { max-width: none; }
+  h1 { font-size: 34pt; }
+  .parts, .build, .care, .design { margin-top: 9mm; }
+  .parts-stage { display: none; }
+  .parts article { min-height: 0; display: block; margin-top: 4mm; break-inside: avoid; opacity: 1 !important; }
+  .parts article p { margin-top: 1mm; max-width: none; }
+  .design { display: none; }
+  .build { height: auto; }
+  .pin { position: static; height: auto; overflow: visible; }
+  .pin > * { position: static; }
+  .steps { display: block; width: auto; counter-reset: s; }
+  .steps li { opacity: 1; visibility: visible; transform: none !important; margin-top: 4mm; break-inside: avoid; counter-increment: s; }
+  .steps h3 { font-size: 14pt; }
+  .steps h3::before { content: counter(s) ". "; }
+  .steps p { margin-top: 1mm; max-width: none; }
+  .steps .time { color: #000; }
+  .care-box, .care-faq { margin-top: 8mm; padding: 0; }
+  .care table { break-inside: avoid; }
+  details::details-content { content-visibility: visible; block-size: auto; }
+  summary { min-height: 0; padding-block: 2mm 0; }
+  summary::after { display: none; }
+  details p { padding-bottom: 2mm; }
+  .print-only { display: block; width: 60mm; margin: 10mm auto 0; text-align: center; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-only svg { width: 60mm; }
+  .footer-row { margin-top: 6mm; }
+  .footer-demo { font-size: 13pt; }
+}

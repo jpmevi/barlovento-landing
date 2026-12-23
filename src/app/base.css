@@ -1,0 +1,151 @@
+/* Barlovento: sheets of dyed tissue paper with the sun behind them. */
+
+:root {
+  --ink: #17204a;
+  --ink-soft: #3a4270;
+  --cotton: #fdfcf3;
+  --bugambilia: #e0246f;
+  --nance: #ffc72c;
+  --luz: #eef6f3;
+  --cielo-claro: #cfeaf4;
+  --cielo: #5cc3e6;
+  --limon: #dcec7c;
+  --rosa: #ff93b5;
+
+  --gut: clamp(20px, 5vw, 96px);
+  --step-0: clamp(1.0625rem, 0.98rem + 0.36vw, 1.3125rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --step-2: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --step-3: clamp(2.5rem, 1.5rem + 4.6vw, 5.75rem);
+  --step-4: clamp(3rem, 1.2rem + 7.4vw, 8.75rem);
+
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 24px;
+  background: var(--ink);
+}
+body {
+  margin: 0;
+  font-family: var(--text), Arial, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--ink);
+}
+main, .footer { overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { font-family: var(--display), Impact, sans-serif; font-weight: 400; line-height: 0.95; text-wrap: balance; }
+p { text-wrap: pretty; }
+b { font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+button, a, label, select, summary { touch-action: manipulation; }
+button { background: none; border: 0; padding: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+svg { display: block; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
+::selection { background: var(--bugambilia); color: #fff; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+.build :focus-visible, .footer :focus-visible { outline-color: var(--nance); }
+
+.sr, .skip:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip:focus {
+  position: fixed; z-index: 20; top: 12px; left: 12px; padding: 12px 18px;
+  background: var(--ink); color: var(--cotton); border-radius: 4px;
+}
+
+/* ---- sheets ----
+   Each section is a sheet glued over the last one. The strip where two sheets
+   overlap lets less light through, so it is darker: that strip is --lap. */
+.sheet { position: relative; background: var(--sheet); }
+.sheet::before, .sheet::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 5.6vw; pointer-events: none;
+}
+.sheet::before { background: var(--sheet); clip-path: polygon(0 100%, 0 62%, 100% 0, 100% 100%); }
+.sheet::after { background: var(--lap); clip-path: polygon(0 62%, 100% 0, 100% 34%, 0 96%); }
+.parts, .design, .care, .footer { --tilt: 1; }
+.build::before, .wind::before, .book::before { clip-path: polygon(0 100%, 0 0, 100% 62%, 100% 100%); }
+.build::after, .wind::after, .book::after { clip-path: polygon(0 0, 100% 62%, 100% 96%, 0 34%); }
+.hero::before, .hero::after { display: none; }
+
+.hero { --sheet: var(--nance); }
+.parts { --sheet: var(--luz); --lap: #f0c12f; }
+.build { --sheet: var(--ink); --lap: #0f1638; }
+.design { --sheet: var(--cielo-claro); --lap: #131b42; }
+.wind { --sheet: var(--cielo); --lap: #4ab0d3; }
+.care { --sheet: var(--limon); --lap: #57b48f; }
+.book { --sheet: var(--rosa); --lap: #dd8558; }
+.footer { --sheet: var(--ink); --lap: #131238; }
+
+/* Text sits above the kite, sheets below it. */
+.flight { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.flight canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grab {
+  position: absolute; top: 0; left: 0; width: 100px; height: 100px; border-radius: 50%;
+  transform-origin: 0 0; pointer-events: auto; cursor: grab; touch-action: pan-y; display: none;
+}
+[data-kite="live"] .grab { display: block; }
+.grab[data-held] { cursor: grabbing; }
+.wrap { position: relative; z-index: 2; padding-inline: var(--gut); max-width: 1920px; margin-inline: auto; pointer-events: none; }
+.wrap > * { pointer-events: auto; }
+.wrap .slot, .parts-stage { pointer-events: none; }
+
+.slot { pointer-events: none; }
+.slot .still { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-kite="live"] .slot .still { visibility: hidden; }
+.still-line { display: none; }
+[data-kite="still"] .still-line { display: inline; }
+
+/* ---- controls ---- */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px;
+  border-radius: 4px; background: var(--ink); color: var(--cotton); font-weight: 600; line-height: 1.15;
+  text-decoration: none; text-align: center; transition: transform 140ms var(--out), background-color 160ms ease;
+}
+.button.big { min-height: 64px; padding-inline: 34px; font-size: 1.15em; }
+.button:active { transform: scale(0.97); background: #0c1231; }
+.button.ghost { background: none; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.button.ghost:active { background: var(--ink); color: var(--cotton); }
+.text-button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 4px; font-weight: 600;
+  transition: transform 140ms var(--out), opacity 160ms ease;
+}
+.text-button svg, .round svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.text-button:active { transform: scale(0.97); }
+.text-button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.text-button[aria-disabled="true"]:active { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: #2a3672; }
+  .button.ghost:hover { background: var(--ink); color: var(--cotton); }
+  .text-button:not([aria-disabled="true"]):hover span, .header a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  a:not(.button):hover { text-decoration-thickness: 3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; }
+  .button:active, .text-button:active { transform: none; }
+}
+@media (scripting: none) {
+  .needs-js, .fly-toggle, .dock, .flight { display: none !important; }
+  .still-line { display: inline; }
+}
+.noscript { max-width: 60ch; padding-block: 24px; }
+
+/* ---- papers ---- */
+.paper-0 { --c: #e0246f; } .paper-1 { --c: #f2481f; } .paper-2 { --c: #ffc21a; } .paper-3 { --c: #a5cf2b; }
+.paper-4 { --c: #0c9f7f; } .paper-5 { --c: #38b2e0; } .paper-6 { --c: #27399f; } .paper-7 { --c: #7a55c7; }
+.paper-8 { --c: #fdfcf3; } .paper-9 { --c: #ff9fbd; }
+.swatch { display: block; background: var(--c); }

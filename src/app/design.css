@@ -1,0 +1,81 @@
+.design { padding-block: clamp(44px, 5vw, 110px) clamp(100px, 12vw, 200px); }
+.design-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: 0 6vw; align-items: start; }
+.design-head { grid-column: 1; grid-row: 1; }
+.design h2 { font-size: var(--step-3); }
+.design-head p { font-size: var(--step-1); line-height: 1.35; margin-top: 14px; max-width: 30ch; }
+.slot-design { grid-column: 1; grid-row: 1 / 3; width: min(100%, 72svh); aspect-ratio: 1; justify-self: center; position: sticky; top: 24svh; margin-top: 16svh; }
+.controls { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 24px; }
+.design .noscript { grid-column: 2; }
+.panel-tabs { display: none; }
+.controls legend { font-weight: 600; margin-bottom: 12px; }
+.controls input[type="radio"] { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.controls label { position: relative; display: block; cursor: pointer; }
+.controls input:focus-visible + * { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+.sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sizes legend, .patterns legend, .papers legend, .parts-row legend { float: left; width: 100%; grid-column: 1 / -1; }
+.size-card { display: grid; align-content: start; height: 100%; padding: 12px 12px 14px; line-height: 1.25; border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgb(23 32 74 / 0.35); transition: background-color 160ms ease, color 160ms ease; }
+.size-card svg { width: 74px; height: 74px; fill: none; stroke: currentColor; stroke-width: 1.4; margin-bottom: 8px; }
+.size-card b { font-size: 1.15em; }
+.size-card small { font-size: 0.9375rem; margin-top: 6px; }
+input:checked + .size-card { background: var(--ink); color: var(--cotton); }
+.controls label:active .size-card, .controls label:active .pattern-card { transform: scale(0.98); }
+
+.patterns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pattern-card { display: grid; justify-items: center; gap: 2px; font-size: 1rem; padding-bottom: 6px; }
+.pattern-card svg { width: 100%; transition: transform 240ms var(--out); }
+.pattern-card span { padding: 1px 6px 2px; border-radius: 3px; }
+input:checked + .pattern-card span { background: var(--ink); color: var(--cotton); }
+input:not(:checked) + .pattern-card svg { transform: scale(0.84); }
+
+.colors { display: grid; gap: 20px; }
+.parts-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.parts-row span { display: grid; gap: 8px; min-height: 58px; align-content: end; padding-bottom: 6px; border-bottom: 2px solid rgb(23 32 74 / 0.3); }
+.parts-row .swatch { height: 22px; width: 78%; clip-path: polygon(0 0, 100% 18%, 94% 100%, 5% 88%); }
+.parts-row input:checked + span { border-bottom: 5px solid var(--ink); padding-bottom: 3px; font-weight: 600; }
+
+/* A stack of loose sheets. The chosen one is pulled out. */
+.papers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); padding-top: 4px; }
+.papers legend { margin-bottom: 22px; }
+.papers .swatch { height: 76px; transition: transform 220ms var(--out); position: relative; }
+.papers input:checked + .swatch { transform: translateY(-14px); z-index: 1; }
+.papers input:checked + .swatch::after {
+  content: ""; position: absolute; left: 50%; bottom: 12px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+  background: var(--ink); border: 3px solid var(--cotton);
+}
+.design-tools { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.controls > .button { min-height: 60px; font-size: 1.1em; }
+.share-fallback { display: grid; gap: 4px; }
+.share-fallback input { width: 100%; padding: 10px; border: 2px solid var(--ink); border-radius: 4px; background: var(--cotton); }
+
+@media (hover: hover) and (pointer: fine) {
+  .papers label:hover .swatch { transform: translateY(-6px); }
+  .papers input:checked + .swatch, .papers label:hover input:checked + .swatch { transform: translateY(-14px); }
+  .pattern-card:hover svg, label:hover input:not(:checked) + .pattern-card svg { transform: scale(0.92); }
+  input:not(:checked) + .size-card:hover, label:hover input:not(:checked) + .size-card { background: rgb(253 252 243 / 0.7); }
+}
+
+@media (max-width: 899px) {
+  .design { padding-block: 26px 72px; }
+  .design-grid { display: flex; flex-direction: column; align-items: stretch; min-height: 94svh; gap: 0; }
+  .design h2 { font-size: var(--step-3); }
+  .design-head p { font-size: 1.0625rem; margin-top: 4px; max-width: none; }
+  .slot-design { position: relative; top: 0; width: min(88vw, 36svh); align-self: center; margin-block: 6px 26px; flex: none; }
+  .controls { gap: 14px; }
+  .panel-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 4px; box-shadow: inset 0 0 0 2px var(--ink); overflow: clip; }
+  .panel-tabs button { min-height: 48px; font-weight: 600; transition: background-color 140ms ease, color 140ms ease; }
+  .panel-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--cotton); }
+  .panel-tabs button:focus-visible { outline-offset: -6px; outline-color: var(--bugambilia); }
+  .controls [data-open="false"] { display: none; }
+  .controls [data-open="true"] { min-height: 236px; align-content: start; }
+  .sizes > legend, .patterns > legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .size-card { padding: 10px 8px; font-size: 1rem; }
+  .patterns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pattern-card svg { width: 84px; }
+  .papers { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 12px; }
+  .papers .swatch { height: 56px; }
+  .papers legend { margin-bottom: 12px; }
+  .papers input:checked + .swatch, .papers label:hover input:checked + .swatch { transform: translateY(-6px); }
+  .colors { gap: 14px; }
+  .design-tools { gap: 0 18px; }
+}
