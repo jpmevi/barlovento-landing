@@ -2,7 +2,11 @@ name: Live site
 
 # Visits the published page with no session, the way anyone would.
 on:
-  deployment_status:
+  # Vercel publishes main while CI runs, so the new version is up by the time it ends.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +14,7 @@ permissions:
 
 jobs:
   visit:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
