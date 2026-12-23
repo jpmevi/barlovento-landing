@@ -40,7 +40,7 @@ jobs:
       - name: Lighthouse
         run: |
           for mode in mobile desktop; do
-            for path in / /en; do
+            for path in / / / /en /en /en; do
               args="--quiet --output=json --output-path=/tmp/lh.json"
               [ "$mode" = desktop ] && args="$args --preset=desktop"
               npx --yes lighthouse@13 "$BASE_URL$path" $args --chrome-flags="--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader"
