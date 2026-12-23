@@ -34,6 +34,7 @@ test("the build buttons move the steps", async ({ page }) => {
 
 test("the wind slider names each strength", async ({ page }) => {
   await page.goto("/#viento");
+  await live(page);
   const wind = page.getByRole("slider", { name: /Fuerza del viento/ });
   await wind.fill("55");
   await expect(wind).toHaveAttribute("aria-valuetext", "55 km/h, Ventarrón");
@@ -42,6 +43,7 @@ test("the wind slider names each strength", async ({ page }) => {
 
 test("without WebGL the drawn kite stays and follows the designer", async ({ page }) => {
   await page.addInitScript(() => {
+    Reflect.deleteProperty(window, "OffscreenCanvas");
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id: string, ...rest: unknown[]) {
       return id === "webgl2" ? null : (get as (...a: unknown[]) => unknown).call(this, id, ...rest);
@@ -51,4 +53,11 @@ test("without WebGL the drawn kite stays and follows the designer", async ({ pag
   await expect(page.locator("html")).toHaveAttribute("data-kite", "still");
   await expect(page.locator(".slot-hero .still").first().locator("path[fill='#0c9f7f']").first()).toBeAttached();
   await expect(page.locator(".slot-hero .still:visible")).toBeVisible();
+});
+
+test("the kite also flies in browsers that cannot draw from a worker", async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, "OffscreenCanvas"));
+  await page.goto("/");
+  await live(page);
+  expect(page.workers()).toHaveLength(0);
 });
