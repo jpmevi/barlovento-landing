@@ -8,16 +8,29 @@
   .sheet::before, .sheet::after { display: none; }
   .wrap, .header { padding: 0; }
   .hero { min-height: 0; }
+  main { display: flex; flex-direction: column; }
+  .hero { order: -2; }
+  .print-only { order: -1; }
   .hero-grid, .parts-grid, .design-grid, .care-grid { display: block; }
   .hero-text { max-width: none; }
   h1 { font-size: 34pt; }
+  .hero .lead { padding: 0; max-width: 60ch; }
+  th, td { padding-block: 1.6mm; }
   .parts, .build, .care, .design { margin-top: 9mm; }
   .parts-stage { display: none; }
-  .parts article { min-height: 0; display: block; margin-top: 4mm; break-inside: avoid; opacity: 1 !important; }
+  .parts article { min-height: 0; display: block; margin-top: 4mm !important; break-inside: avoid; }
+  .parts article > div { position: static; opacity: 1 !important; }
+  .parts h3 { font-size: 14pt; }
+  .parts h2, .build h2, .care h2 { font-size: 20pt; max-width: none; padding: 0; break-after: avoid; }
+  .parts-text { display: block; }
+  .care h3 { font-size: 15pt; margin-bottom: 3mm; break-after: avoid; }
+  .care-safety, .care-box { break-inside: avoid; }
+  .care-safety ul { margin-top: 3mm; gap: 1mm; }
+  .care .lead { margin-top: 3mm; max-width: none; }
   .parts article p { margin-top: 1mm; max-width: none; }
   .design { display: none; }
   .build { height: auto; }
-  .pin { position: static; height: auto; overflow: visible; }
+  .pin { position: static; height: auto; overflow: visible; padding: 0; }
   .pin > * { position: static; }
   .steps { display: block; width: auto; counter-reset: s; }
   .steps li { opacity: 1; visibility: visible; transform: none !important; margin-top: 4mm; break-inside: avoid; counter-increment: s; }
@@ -33,6 +46,6 @@
   details p { padding-bottom: 2mm; }
   .print-only { display: block; width: 60mm; margin: 10mm auto 0; text-align: center; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-only svg { width: 60mm; }
-  .footer-row { margin-top: 6mm; }
+  .footer-row { display: none; }
   .footer-demo { font-size: 13pt; }
 }

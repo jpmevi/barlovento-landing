@@ -30,7 +30,7 @@ details p { padding-bottom: 20px; max-width: 46ch; }
 .book { padding-block: clamp(60px, 8vw, 140px) clamp(110px, 12vw, 200px); }
 .book-grid { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 460px); gap: 0 8vw; }
 .book-head { grid-area: 1 / 1; }
-.book h2 { font-size: var(--step-4); max-width: 8ch; }
+.book h2 { font-size: clamp(3rem, 7.4vw, 8.75rem); max-width: 9ch; }
 .demo-note { font-weight: 600; margin-top: 18px; }
 .slot-book { grid-area: 1 / 2 / 3 / 3; width: min(100%, 56svh); aspect-ratio: 1; justify-self: center; }
 .book form { display: contents; }

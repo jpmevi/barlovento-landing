@@ -36,14 +36,15 @@ export function Wind({ copy }: { copy: Copy["wind"] }) {
           </p>
           <p className="level-text">{now?.text}</p>
           <div className="needs-js">
-            <label className="range">
-              <span>
-                {copy.label}
-                <output>
+            <div className="range">
+              <div className="range-head">
+                <label htmlFor="wind">{copy.label}</label>
+                <output htmlFor="wind">
                   {kmh} {copy.unit}
                 </output>
-              </span>
+              </div>
               <input
+                id="wind"
                 type="range"
                 min={MIN}
                 max={MAX}
@@ -56,7 +57,7 @@ export function Wind({ copy }: { copy: Copy["wind"] }) {
                   setWind(force(v));
                 }}
               />
-            </label>
+            </div>
             <div className="wind-tools">
               <button type="button" className="button ghost" onClick={tug}>{copy.tug}</button>
               <p>{copy.drag}</p>

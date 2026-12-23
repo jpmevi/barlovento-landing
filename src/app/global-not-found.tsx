@@ -21,6 +21,8 @@ export default function NotFound() {
           <p>Esta página se fue con el viento. No existe o cambió de dirección.</p>
           <p lang="en">The string snapped. This page is gone or has moved.</p>
           <p className="lost-links">
+            {/* Plain link: this document lives outside the app router tree. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a className="button" href="/">Volver al inicio</a>
             <a href="/en" lang="en">Go to the home page</a>
           </p>

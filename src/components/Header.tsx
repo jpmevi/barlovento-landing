@@ -37,7 +37,7 @@ export function Header({ copy }: { copy: Pick<Copy, "nav" | "other" | "lang"> })
           <span>{grounded ? nav.play : nav.pause}</span>
         </button>
         {/* Full load on purpose: each language is its own document. */}
-        <a href={`${other.href}${query}`} hrefLang={copy.lang === "es" ? "en" : "es"} lang={copy.lang === "es" ? "en" : "es"} aria-label={other.label}>
+        <a href={`${other.href}${query}`} hrefLang={copy.lang === "es" ? "en" : "es"} lang={copy.lang === "es" ? "en" : "es"} aria-label={`${other.short}, ${other.label}`}>
           {other.short}
         </a>
       </div>

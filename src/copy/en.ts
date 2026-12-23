@@ -150,7 +150,7 @@ export const en: Copy = {
         ages: "Suggested age",
         price: "Price",
       },
-      ages: { s: "8 and up", m: "8 and up", l: "12 and up" },
+      ages: { s: "8+", m: "8+", l: "12+" },
       extra: "All three include the tail, fringe, white glue, spool, two spare wedges and a printed guide.",
     },
     faqTitle: "Fair questions",

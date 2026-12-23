@@ -148,7 +148,7 @@ export const es = {
         ages: "Edad sugerida",
         price: "Precio",
       },
-      ages: { s: "8 años o más", m: "8 años o más", l: "12 años o más" },
+      ages: { s: "8+ años", m: "8+ años", l: "12+ años" },
       extra: "Los tres incluyen cola, flecos, goma blanca, carrete, dos gajos de repuesto y la guía impresa.",
     },
     faqTitle: "Lo que suelen preguntar",

@@ -97,7 +97,7 @@ a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1.
 .grab[data-held] { cursor: grabbing; }
 .wrap { position: relative; z-index: 2; padding-inline: var(--gut); max-width: 1920px; margin-inline: auto; pointer-events: none; }
 .wrap > * { pointer-events: auto; }
-.wrap .slot, .parts-stage { pointer-events: none; }
+.wrap .slot, .wrap > .gauge, .wrap > .parts-stage { pointer-events: none; }
 
 .slot { pointer-events: none; }
 .slot .still { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -143,6 +143,8 @@ a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1.
   .still-line { display: inline; }
 }
 .noscript { max-width: 60ch; padding-block: 24px; }
+dl.noscript { display: grid; gap: 14px; }
+dl.noscript dt { font-weight: 600; }
 
 /* ---- papers ---- */
 .paper-0 { --c: #e0246f; } .paper-1 { --c: #f2481f; } .paper-2 { --c: #ffc21a; } .paper-3 { --c: #a5cf2b; }

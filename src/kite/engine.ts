@@ -324,6 +324,16 @@ export class Engine {
     this.prev = this.tail.map((p) => [p[0], p[1]]);
   }
 
+  private shift(dx: number, dy: number) {
+    this.x += dx;
+    this.y += dy;
+    for (const chain of [this.tail, this.prev])
+      for (const p of chain) {
+        p[0] += dx;
+        p[1] += dy;
+      }
+  }
+
   private coilPoint(i: number): [number, number] {
     const u = i / (TAIL_NODES - 1);
     const a = u * 11 + 0.6;
@@ -383,8 +393,9 @@ export class Engine {
         fx -= ux * pull;
         fy -= uy * pull;
       }
-      fx += (t.x - this.x) * s.guide - this.vx * (1.1 + wind * 0.7) + px * 1.7;
-      fy += (t.y - this.y) * s.guide - this.vy * (1.1 + wind * 0.7) + py * 1.7;
+      const drag = 1.1 + wind * 0.7 + s.guide * 0.2;
+      fx += (t.x - this.x) * s.guide - this.vx * drag + px * 1.7;
+      fy += (t.y - this.y) * s.guide - this.vy * drag + py * 1.7;
       // On the bench there is no wind, only a hand setting it down.
       const bx = (t.x - this.x) * 90 - this.vx * 18;
       const by = (t.y - this.y) * 90 - this.vy * 18;
@@ -394,11 +405,11 @@ export class Engine {
       this.y += this.vy * dt;
     }
 
-    const kick = clamp(this.vx / R, 6);
+    const kick = clamp(this.vx / R, 3);
     const lean = Math.atan2(this.x - t.ax, t.ay - this.y) - Math.atan2(t.x - t.ax, t.ay - t.y);
     const tr = s.pose.roll + air * (clamp(lean, 1.2) * 0.75 + kick * 0.11 + gust * 0.35 + Math.sin(T * 1.1) * 0.035);
     const ty = s.pose.yaw + air * (kick * -0.16 + Math.sin(T * 0.83 + 1) * 0.09 + clamp(px / 1400, 0.5));
-    const tp = s.pose.pitch + air * (clamp(this.vy / R, 5) * 0.1 - gust * 0.5 + clamp(-py / 1400, 0.4));
+    const tp = s.pose.pitch + air * (clamp(this.vy / R, 3) * 0.09 - gust * 0.5 + clamp(-py / 1400, 0.4));
     const loose = 30 + 14 * wind * air;
     const damp = 11 - 6.2 * air;
     this.wr += ((tr - this.roll) * loose - this.wr * damp) * dt;
@@ -475,7 +486,7 @@ export class Engine {
     const { s, target: t } = this;
     const w = this.windNow;
     const air = s.air;
-    const ripple = this.still ? 0.004 : (0.007 + 0.02 * Math.max(0, w - 0.35) * w) * air + 0.0015;
+    const ripple = this.still ? 0.004 : (0.007 + 0.026 * Math.max(0, w - 0.35) * w) * air + 0.0015;
     const f: Frame = {
       x: this.x,
       y: this.y,
@@ -567,6 +578,11 @@ export class Engine {
     this.scale += (sizeScale(this.design) - this.scale) * (1 - Math.exp(-elapsed * 9));
     this.radius += (target.radius * this.scale - this.radius) * (1 - Math.exp(-elapsed * 14));
     this.grow = Math.min(1, this.grow + elapsed * 1.3);
+
+    // A long jump down the page should not leave the kite crossing it for seconds.
+    const reach = this.h * 0.7;
+    const jump = Math.hypot(target.x - this.x, target.y - this.y) / reach;
+    if (jump > 1 && !this.grab) this.shift((target.x - this.x) * (1 - 1 / jump), (target.y - this.y) * (1 - 1 / jump));
 
     const f0 = this.radius * 3.4;
     const visible = this.y - f0 < this.h && this.y + f0 > 0;
