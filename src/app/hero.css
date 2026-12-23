@@ -21,7 +21,7 @@
 .hero-grid { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); align-items: end; padding-bottom: clamp(56px, 8vw, 120px); }
 .slot-hero { position: absolute; right: -2vw; top: 50%; translate: 0 -56%; width: min(98svh, 60vw); aspect-ratio: 1; }
 .hero-text { position: relative; max-width: min(56vw, 1020px); }
-h1 { font-size: clamp(3rem, min(8.6vw, 15.5svh), 10.5rem); line-height: 0.88; letter-spacing: -0.012em; }
+h1 { font-size: clamp(3rem, min(8.2vw, 15.5svh), 10.5rem); line-height: 0.88; letter-spacing: -0.012em; }
 h1 span { display: block; white-space: nowrap; }
 .lead { max-width: 34ch; font-size: var(--step-1); line-height: 1.32; }
 .hero .lead { margin-top: clamp(16px, 2.6svh, 30px); }
