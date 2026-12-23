@@ -65,6 +65,17 @@ interface Mesh {
   count: number;
 }
 
+type Sheet = HTMLCanvasElement | OffscreenCanvas;
+
+/** A square canvas, on the page or inside a worker. */
+function blank(size: number): Sheet {
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(size, size);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  return c;
+}
+const context2d = (c: Sheet) => c.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+
 const TEX = 1024;
 const INK: RGB = [0.09, 0.125, 0.29];
 const COTTON: RGB = [0.98, 0.97, 0.92];
@@ -79,16 +90,16 @@ export class Renderer {
   private lineData = new Float32Array(6 * 6000);
   private lineCount = 0;
   private textures: [WebGLTexture, WebGLTexture];
-  private fibres: HTMLCanvasElement | null = null;
-  private sheet: HTMLCanvasElement;
+  private fibres: Sheet | null = null;
+  private sheet: Sheet;
   private sides = 0;
   private colors: [RGB, RGB, RGB, RGB] = [INK, INK, INK, INK];
   private mix = 1;
   private viewW = 1;
   private viewH = 1;
 
-  constructor(private canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext("webgl2", {
+  constructor(private canvas: Sheet) {
+    const gl = (canvas as HTMLCanvasElement).getContext("webgl2", {
       alpha: true,
       antialias: true,
       premultipliedAlpha: true,
@@ -106,8 +117,7 @@ export class Renderer {
     };
     this.lineMesh = this.mesh(this.programs.line, this.lineData, [["aP", 2], ["aC", 4]], gl.DYNAMIC_DRAW);
     this.textures = [gl.createTexture(), gl.createTexture()];
-    this.sheet = document.createElement("canvas");
-    this.sheet.width = this.sheet.height = TEX;
+    this.sheet = blank(TEX);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
@@ -209,11 +219,10 @@ export class Renderer {
   }
 
   /** Long random fibres, the thing that makes tissue paper look like tissue paper. */
-  private grain(): HTMLCanvasElement {
+  private grain(): Sheet {
     if (this.fibres) return this.fibres;
-    const c = document.createElement("canvas");
-    c.width = c.height = TEX;
-    const x = c.getContext("2d");
+    const c = blank(TEX);
+    const x = context2d(c);
     if (x) {
       x.fillStyle = "#808080";
       x.fillRect(0, 0, TEX, TEX);
@@ -247,7 +256,7 @@ export class Renderer {
     if (rebuilt) this.build(sides);
     this.colors = [rgb(hex[0]), rgb(hex[1]), rgb(hex[2]), rgb(hex[3])];
 
-    const x = this.sheet.getContext("2d");
+    const x = context2d(this.sheet);
     if (!x) return;
     const h = TEX / 2;
     const scale = TEX / 2.04;

@@ -10,7 +10,7 @@ const calm = "(prefers-reduced-motion: reduce)";
  * SVG still only once its first frame is on screen.
  */
 export function Flight() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,9 +26,9 @@ export function Flight() {
     const start = async () => {
       try {
         const { Engine } = await import("@/kite/engine");
-        if (gone || !canvas.current || !handle.current) return;
+        if (gone || !sky.current || !handle.current) return;
         const e = new Engine({
-          canvas: canvas.current,
+          parent: sky.current,
           handle: handle.current,
           design: getState().design,
           still: getState().grounded,
@@ -69,8 +69,7 @@ export function Flight() {
   }, []);
 
   return (
-    <div className="flight" aria-hidden="true">
-      <canvas ref={canvas} />
+    <div ref={sky} className="flight" aria-hidden="true">
       <div ref={handle} className="grab" />
     </div>
   );

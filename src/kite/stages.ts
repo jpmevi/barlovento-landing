@@ -147,4 +147,11 @@ export function blend(a: Stage, b: Stage, t: number): Stage {
   };
 }
 
+/** Lets each step finish and rest before the next one starts. */
+export function dwell(q: number): number {
+  const n = Math.floor(q);
+  const t = q - n;
+  return Math.min(6, n + Math.min(1, t / 0.6));
+}
+
 export { ease };
