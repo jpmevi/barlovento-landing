@@ -15,7 +15,7 @@ export type Command =
   | { do: "tug" };
 
 /** Simulation to page. */
-export type Notice = { is: "ready" } | { is: "lost" } | { is: "at"; at: Report };
+export type Notice = { is: "ready" } | { is: "lost" } | { is: "unable" } | { is: "at"; at: Report };
 
 /** Same commands, with or without a worker in between. */
 export function run(sim: Simulation, c: Command) {

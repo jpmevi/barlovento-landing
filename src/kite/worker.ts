@@ -24,6 +24,6 @@ page.onmessage = ({ data }: MessageEvent<Command>) => {
       onMove: (at) => tell({ is: "at", at }),
     });
   } catch {
-    tell({ is: "lost" });
+    tell({ is: "unable" });
   }
 };

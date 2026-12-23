@@ -37,11 +37,14 @@ export class Engine {
   private h = 1;
   private narrow = false;
   private still: boolean;
+  private design: Design;
+  private wind = 1;
   private held: number | null = null;
   private off = new AbortController();
 
   constructor(private o: EngineOptions) {
     this.still = o.still;
+    this.design = o.design;
     o.parent.prepend(this.canvas);
     this.connect();
 
@@ -75,40 +78,61 @@ export class Engine {
       handle.addEventListener(end, (e) => this.release(e), { signal });
   }
 
+  private notice = (n: Notice) => {
+    if (n.is === "ready") this.o.onReady();
+    else if (n.is === "lost") this.o.onLost();
+    else if (n.is === "unable") this.land();
+    else this.follow(n.at);
+  };
+
   private connect() {
-    const { design, still } = this.o;
-    const onNotice = (n: Notice) => {
-      if (n.is === "ready") this.o.onReady();
-      else if (n.is === "lost") this.o.onLost();
-      else this.follow(n.at);
-    };
-    if (canDrawInWorker()) {
-      const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-      const canvas = this.canvas.transferControlToOffscreen();
-      worker.onmessage = (e: MessageEvent<Notice>) => onNotice(e.data);
-      worker.onerror = () => this.o.onLost();
-      worker.postMessage({ do: "start", canvas, design, still } satisfies Command, [canvas]);
-      this.send = (c) => worker.postMessage(c);
-      this.stop = () => worker.terminate();
-      return;
+    if (typeof Worker === "undefined" || !("transferControlToOffscreen" in this.canvas)) return this.land();
+    if (typeof OffscreenCanvas === "undefined") return this.land();
+    // Whether the worker can draw is found out there: asking here would wake the
+    // graphics process on the main thread while the page is still loading.
+    const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    const canvas = this.canvas.transferControlToOffscreen();
+    worker.onmessage = (e: MessageEvent<Notice>) => this.notice(e.data);
+    worker.onerror = () => this.land();
+    worker.postMessage({ do: "start", canvas, design: this.design, still: this.still } satisfies Command, [canvas]);
+    this.send = (c) => worker.postMessage(c);
+    this.stop = () => worker.terminate();
+  }
+
+  /** No drawing from workers here: fly on the page itself, or leave the still. */
+  private land() {
+    this.stop();
+    const fresh = document.createElement("canvas");
+    if (this.canvas.isConnected) this.canvas.replaceWith(fresh);
+    else this.o.parent.prepend(fresh);
+    this.canvas = fresh;
+    this.send = () => {};
+    this.stop = () => {};
+    try {
+      const sim = new Simulation({
+        canvas: fresh,
+        design: this.design,
+        still: this.still,
+        onReady: () => this.notice({ is: "ready" }),
+        onLost: () => this.notice({ is: "lost" }),
+        onMove: (at) => this.notice({ is: "at", at }),
+      });
+      this.send = (c) => run(sim, c);
+      this.stop = () => sim.dispose();
+      this.send({ do: "wind", level: this.wind });
+      this.resize();
+    } catch {
+      this.o.onLost();
     }
-    const sim = new Simulation({
-      canvas: this.canvas,
-      design,
-      still,
-      onReady: () => onNotice({ is: "ready" }),
-      onLost: () => onNotice({ is: "lost" }),
-      onMove: (at) => onNotice({ is: "at", at }),
-    });
-    this.send = (c) => run(sim, c);
-    this.stop = () => sim.dispose();
   }
 
   setDesign(design: Design) {
+    this.design = design;
     this.send({ do: "design", design });
   }
 
   setWind(level: number) {
+    this.wind = level;
     this.send({ do: "wind", level });
   }
 
@@ -265,17 +289,5 @@ export class Engine {
     if (best < 0) return [1, 1, 1, 1];
     const v = (i: number) => (i === best ? 1 : 0.2);
     return [v(0), v(1), v(2), v(3)];
-  }
-}
-
-function canDrawInWorker(): boolean {
-  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return false;
-  if (!("transferControlToOffscreen" in HTMLCanvasElement.prototype)) return false;
-  try {
-    const probe = new OffscreenCanvas(1, 1).getContext("webgl2");
-    probe?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!probe;
-  } catch {
-    return false;
   }
 }
