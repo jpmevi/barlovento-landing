@@ -24,7 +24,7 @@ uniform float uTime, uBillow, uRipple, uLift, uPaper, uSides;
 out vec2 vLocal; out vec2 vSlope; out float vAlpha;
 float sag(float s, float t) {
   float across = 4. * t * (1. - t);
-  float b = -uBillow * across * s * (1.25 - s) * 1.5;
+  float b = -uBillow * across * s * (1.08 - s) * 2.1;
   float r = sin(s * 8. - uTime * 5.2 + aSTK.z * 2.1) * .5 + sin(s * 15. + t * 5. - uTime * 8.7 + aSTK.z) * .25;
   return b + r * uRipple * across * s;
 }
@@ -64,7 +64,7 @@ void main() {
   float shade = (1. - smoothstep(.007, .012 + blur, rib)) * .36 * (1. - uApart * .75) * uSpars;
   float bridge = smoothstep(.07, .0, r) * .25 * uSpars;
   c *= 1. - max(shade, bridge) * vec3(.82, .92, 1.);
-  float alpha = vAlpha * uOpacity * .97;
+  float alpha = vAlpha * uOpacity * .91;
   color = vec4(c * alpha, alpha);
 }`;
 
@@ -79,7 +79,7 @@ void main() {
   float a = mix(shut, open, uFan);
   vec2 d = vec2(cos(a), sin(a)), side = vec2(-d.y, d.x);
   float off = (k - (n - 1.) * .5) * .062 * (1. - uFan);
-  float w = .0155 * (1. - .22 * abs(aXSK.x));
+  float w = .0155 * (1. - .22 * abs(aXSK.x)) * (1. + .7 * smoothstep(0., .5, abs(uLift)));
   vP = vec2(aXSK.x, aXSK.y);
   float drop = 1. - clamp(uShow * n - k * .6, 0., 1.);
   vA = 1. - drop;

@@ -4,7 +4,7 @@
  * Pixels and seconds throughout.
  */
 import { sameDesign, type Design } from "@/lib/design";
-import { REST, TAIL_NODES, restTail, rotation, type P2 } from "./geometry";
+import { NARROW, REST, REST_NARROW, TAIL_NODES, restTail, rotation, type P2 } from "./geometry";
 import { Renderer, type Frame } from "./renderer";
 import { STAGES, assembled, blend, ease, type Stage, type StageName } from "./stages";
 
@@ -49,6 +49,7 @@ export class Engine {
   private spare = 0;
   private w = 1;
   private h = 1;
+  private narrow = false;
   private ratio = 1;
   private slow = 0;
   private design: Design;
@@ -204,6 +205,7 @@ export class Engine {
   private resize() {
     this.w = document.documentElement.clientWidth;
     this.h = window.innerHeight;
+    this.narrow = matchMedia(NARROW).matches;
     const cap = this.w < 700 ? 2 : 1.75;
     this.ratio = Math.min(this.ratio === 1 ? cap : Math.max(this.ratio, 1), devicePixelRatio || 1, cap);
     this.renderer.resize(this.w, this.h, this.ratio);
@@ -227,6 +229,9 @@ export class Engine {
         const at = this.still ? Math.min(6, Math.floor(q * 0.999) + 1) : dwell(q);
         stage = { ...stage, ...assembled(at) };
       }
+      if (slot.name === "hero" && this.narrow) stage = { ...stage, pose: REST_NARROW };
+      if (slot.name === "design" && this.narrow) stage = { ...stage, tailLength: 0.85 };
+      if (slot.name === "wind" && this.narrow) stage = { ...stage, fade: 1, tailLength: 2 };
       if (slot.name === "parts") stage = { ...stage, focus: this.focus() };
 
       const radius = Math.min(box.width, box.height) * stage.fit;
@@ -236,7 +241,7 @@ export class Engine {
       let ay = Math.max(h + 160, y + radius * 2.4);
       if (slot.anchor) {
         const a = slot.anchor.getBoundingClientRect();
-        ax = a.left + a.width * (slot.name === "book" ? 0.5 : 0.94);
+        ax = a.left + a.width * (slot.name === "book" ? 0.74 : 0.94);
         ay = a.top + 2;
       }
       const t: Target = { stage, x, y, radius, ax, ay, opacity: 1 };
@@ -275,7 +280,7 @@ export class Engine {
   private focus(): Stage["focus"] {
     const mid = this.h * (this.w < 900 ? 0.72 : 0.5);
     let best = -1;
-    let near = this.h * 0.42;
+    let near = this.h * (this.w < 900 ? 0.3 : 0.42);
     this.pieces.forEach((el, i) => {
       const b = el.getBoundingClientRect();
       const d = Math.abs((b.top + b.bottom) / 2 - mid);
@@ -414,15 +419,16 @@ export class Engine {
     const coil = ease(s.coil * 1.4 - 0.2);
     const tie = this.renderer.at(this.frame(), 0, 1);
     const drag = 0.988;
-    const flap = 260 * wind * wind * (0.25 + 0.75 * s.air);
+    const size = Math.min(1.3, R / 250);
+    const flap = 260 * size * wind * wind * (0.25 + 0.75 * s.air);
     for (let i = 0; i < tail.length; i++) {
       const n = tail[i];
       const q = prev[i];
       if (!n || !q) continue;
       const u = i / tail.length;
       let ax = Math.sin(T * 2.6 - i * 0.42) * flap * (0.35 + u) + Math.sin(T * 5.3 - i * 0.9 + 2) * flap * 0.4 * u;
-      let ay = 900 - Math.min(760, 240 * wind * wind) * s.air + Math.cos(T * 2.1 - i * 0.5) * flap * 0.3;
-      ax += px * 0.9 * u + 130 * (wind - 0.4) * s.air;
+      let ay = (900 - Math.min(760, 240 * wind * wind) * s.air) * size + Math.cos(T * 2.1 - i * 0.5) * flap * 0.3;
+      ax += px * 0.9 * u + 130 * size * (wind - 0.4) * s.air;
       ay += py * 0.9 * u;
       let vx = (n[0] - q[0]) * drag;
       let vy = (n[1] - q[1]) * drag;
@@ -474,7 +480,7 @@ export class Engine {
       x: this.x,
       y: this.y,
       radius: this.radius,
-      rot: rotation(this),
+      rot: rotation({ pitch: this.pitch, yaw: this.yaw, roll: this.roll }),
       time: this.still ? 1.4 : this.time,
       billow: (0.075 + 0.05 * Math.min(2.2, w)) * (0.25 + 0.75 * air),
       ripple,
@@ -491,6 +497,7 @@ export class Engine {
       tail: this.tail,
       line: [],
       lineShow: s.line * (this.still ? 1 : ease(this.grow)),
+      lineFade: s.fade,
       night: s.night,
     };
     if (t && f.lineShow > 0) f.line = this.string(f, t);

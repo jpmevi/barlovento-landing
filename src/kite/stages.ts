@@ -26,6 +26,8 @@ export interface Stage {
   tail: number;
   tailLength: number;
   line: number;
+  /** 1 lets the string disappear into the distance instead of crossing the text. */
+  fade: number;
   night: number;
   /** Share of the visitor's wind setting that applies here. */
   gale: number;
@@ -49,6 +51,7 @@ const FLYING: Stage = {
   tail: 1,
   tailLength: 2.5,
   line: 1,
+  fade: 0,
   night: 0,
   gale: 0,
   focus: [1, 1, 1, 1],
@@ -58,8 +61,8 @@ export const STAGES: Record<StageName, Stage> = {
   hero: FLYING,
   parts: {
     ...FLYING,
-    fit: 0.33,
-    rise: -0.12,
+    fit: 0.45,
+    rise: -0.16,
     pose: { pitch: 1.0, yaw: 0, roll: 0.42 },
     air: 0,
     explode: 1,
@@ -69,16 +72,17 @@ export const STAGES: Record<StageName, Stage> = {
   },
   build: {
     ...FLYING,
+    fit: 0.45,
     pose: { pitch: 0.62, yaw: -0.12, roll: 0.2 },
     air: 0,
     line: 0,
     night: 1,
     tailLength: 1.7,
   },
-  design: { ...FLYING, pose: { pitch: 0.12, yaw: -0.1, roll: 0.05 }, air: 0.45, guide: 12, tailLength: 1.9 },
+  design: { ...FLYING, pose: { pitch: 0.12, yaw: -0.1, roll: 0.05 }, air: 0.45, guide: 12, tailLength: 1.5, fade: 1 },
   wind: { ...FLYING, guide: 1.6, gale: 1, tailLength: 2.7 },
-  care: { ...FLYING, guide: 4, tailLength: 2.6 },
-  book: { ...FLYING, pose: { pitch: 0.24, yaw: 0.22, roll: -0.12 }, guide: 6, tailLength: 1.7 },
+  care: { ...FLYING, guide: 4, tailLength: 2.4, fade: 1 },
+  book: { ...FLYING, pose: { pitch: 0.24, yaw: 0.22, roll: -0.12 }, guide: 14, tailLength: 1.7 },
 };
 
 const ease = (x: number) => {
@@ -131,6 +135,7 @@ export function blend(a: Stage, b: Stage, t: number): Stage {
     tail: m(a.tail, b.tail),
     tailLength: m(a.tailLength, b.tailLength),
     line: m(a.line, b.line),
+    fade: m(a.fade, b.fade),
     night: m(a.night, b.night),
     gale: m(a.gale, b.gale),
     focus: [

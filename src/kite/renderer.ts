@@ -1,9 +1,7 @@
 import { FRAME, designHex, type Design } from "@/lib/design";
-import { bow } from "./still";
-import { LIFT } from "./still";
+import { LIFT, bow } from "./still";
 import {
   BOW_EVERY,
-  CAMERA,
   fringeCount,
   hash,
   patternCuts,
@@ -52,6 +50,7 @@ export interface Frame {
   tail: readonly P2[];
   line: readonly P2[];
   lineShow: number;
+  lineFade: number;
   /** 0 dark string on light paper, 1 light string on dark. */
   night: number;
 }
@@ -77,7 +76,7 @@ export class Renderer {
   private spar!: Mesh;
   private fringe!: Mesh;
   private lineMesh: Mesh;
-  private lineData = new Float32Array(6 * 4200);
+  private lineData = new Float32Array(6 * 6000);
   private lineCount = 0;
   private textures: [WebGLTexture, WebGLTexture];
   private fibres: HTMLCanvasElement | null = null;
@@ -335,7 +334,7 @@ export class Renderer {
     }
   }
 
-  private thread(points: readonly P2[], width: number, c: RGB, alpha: number, upTo = 1) {
+  private thread(points: readonly P2[], width: number, c: RGB, alpha: number, upTo = 1, fade = 0, f?: Frame) {
     let left = 0;
     for (let i = 1; i < points.length; i++) left += dist(points[i - 1], points[i]);
     left *= upTo;
@@ -345,7 +344,8 @@ export class Renderer {
       if (!a || !b) continue;
       const l = dist(a, b);
       if (l > left) b = [a[0] + ((b[0] - a[0]) * left) / l, a[1] + ((b[1] - a[1]) * left) / l];
-      this.segment(a, b, width, width, c, alpha);
+      const far = f && fade > 0 ? Math.max(0, 1 - Math.max(0, Math.hypot(b[0] - f.x, b[1] - f.y) / f.radius - 0.9) / 0.6) : 1;
+      this.segment(a, b, width, width, c, alpha * (1 - fade + fade * far));
       left -= l;
     }
   }
@@ -389,15 +389,22 @@ export class Renderer {
     if (f.tailShow <= 0.01 || alpha <= 0.01) return;
     const border = this.colors[3];
     const shade: RGB = [border[0] * 0.74, border[1] * 0.74, border[2] * 0.74];
+    // The ribbon twists as it trails: width and side follow the turn.
+    const width = (u: number) => {
+      const turn = Math.cos(u * 16 - f.time * 2.1);
+      return [f.radius * 0.055 * (1 - u * 0.4) * (0.3 + 0.7 * Math.abs(turn)), turn] as const;
+    };
+    const CUTS = 3;
+    let from = tail[0];
+    let [w0] = width(0);
     for (let i = 1; i <= last; i++) {
-      const a = tail[i - 1];
-      const b = tail[i];
-      if (!a || !b) continue;
-      const u = i / tail.length;
-      // The ribbon twists as it trails: width and side follow the turn.
-      const turn = Math.cos(i * 0.62 - f.time * 2.1);
-      const w = f.radius * 0.052 * (1 - u * 0.45) * (0.34 + 0.66 * Math.abs(turn));
-      this.segment(a, b, w, w, turn > 0 ? border : shade, alpha);
+      for (let c = 1; c <= CUTS; c++) {
+        const to = curve(tail[i - 2] ?? tail[i - 1], tail[i - 1], tail[i], tail[i + 1] ?? tail[i], c / CUTS);
+        const [w1, turn] = width((i - 1 + c / CUTS) / tail.length);
+        if (from) this.segment(from, to, w0, w1, turn > 0 ? border : shade, alpha);
+        from = to;
+        w0 = w1;
+      }
     }
     for (let i = BOW_EVERY; i <= last; i += BOW_EVERY) {
       const a = tail[i - 1];
@@ -490,7 +497,7 @@ export class Renderer {
       const dot = 3 * unit * f.bridle;
       this.segment([knot[0] - dot, knot[1]], [knot[0] + dot, knot[1]], dot * 2, dot * 2, c, f.focus[2]);
     }
-    if (f.lineShow > 0.01) this.thread(f.line, 1.5 * Math.min(unit, 1.4), c, f.focus[2] * 0.92, f.lineShow);
+    if (f.lineShow > 0.01) this.thread(f.line, 1.5 * Math.min(unit, 1.4), c, f.focus[2] * 0.92, f.lineShow, f.lineFade, f);
     this.flush();
     return this.mix < 1;
   }
@@ -505,11 +512,18 @@ export class Renderer {
   }
 }
 
+/** Catmull-Rom through the tail's masses. */
+function curve(a: P2 | undefined, b: P2 | undefined, c: P2 | undefined, d: P2 | undefined, t: number): P2 {
+  if (!a || !b || !c || !d) return c ?? b ?? [0, 0];
+  const f = (i: 0 | 1) =>
+    0.5 *
+    (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t * t * t);
+  return [f(0), f(1)];
+}
+
 const mixRgb = (a: RGB, b: RGB, t: number): RGB => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
 const dist = (a: P2 | undefined, b: P2 | undefined) => (a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0);
-
-export { CAMERA };

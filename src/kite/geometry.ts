@@ -108,6 +108,9 @@ export interface Pose {
 }
 
 export const REST: Pose = { pitch: 0.34, yaw: -0.3, roll: 0.17 };
+/** Upright screens tie the string on the other side, so the kite leans the other way. */
+export const REST_NARROW: Pose = { pitch: 0.34, yaw: 0.24, roll: -0.46 };
+export const NARROW = "(max-width: 760px), (max-aspect-ratio: 9/10)";
 export const CAMERA = 5.2;
 
 /** Row-major 3x3: Rx(pitch) · Ry(yaw) · Rz(roll). */
