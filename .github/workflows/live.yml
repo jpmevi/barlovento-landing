@@ -43,7 +43,11 @@ jobs:
             for path in / / / /en /en /en; do
               args="--quiet --output=json --output-path=/tmp/lh.json"
               [ "$mode" = desktop ] && args="$args --preset=desktop"
-              npx --yes lighthouse@13 "$BASE_URL$path" $args --chrome-flags="--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader"
+              # Its recorder sometimes misses the start of the page (NO_NAVSTART): ask again.
+              for try in 1 2 3; do
+                npx --yes lighthouse@13 "$BASE_URL$path" $args --chrome-flags="--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader" && break
+                test $try -lt 3
+              done
               node -e 'const r=require("/tmp/lh.json"),a=r.audits;console.log(process.argv[1],process.argv[2],...Object.values(r.categories).map(c=>c.title+" "+Math.round(c.score*100)),"LCP",a["largest-contentful-paint"].displayValue,"TBT",a["total-blocking-time"].displayValue,"CLS",a["cumulative-layout-shift"].displayValue)' $mode $path | tee -a "$GITHUB_STEP_SUMMARY"
             done
           done
