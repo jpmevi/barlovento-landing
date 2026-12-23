@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
+/** Generous wait: WebGL runs on the processor in these browsers. */
 export async function live(page: Page) {
-  await expect(page.locator("html")).toHaveAttribute("data-kite", "live");
+  await expect(page.locator("html")).toHaveAttribute("data-kite", "live", { timeout: 15_000 });
 }
 
 /** On phones the three groups of the designer are tabs. */

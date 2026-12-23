@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { live, openPanel, watch } from "./helpers";
 
-test("design a kite, share it, open the link and reserve", async ({ page, context }, info) => {
+test("design a kite, share it, open the link and reserve", async ({ page, context, browser }, info) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const problems = watch(page);
   await page.goto("/");
@@ -22,7 +22,11 @@ test("design a kite, share it, open the link and reserve", async ({ page, contex
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toContain("kit=l-lucero-8041#diseno");
 
-  const friend = await context.newPage();
+  // Someone else, on another device, opens the link.
+  const { origin } = new URL(page.url());
+  await page.close();
+  const theirs = await browser.newContext({ ...info.project.use, baseURL: origin });
+  const friend = await theirs.newPage();
   problems.push(...watch(friend));
   await friend.goto(link);
   await live(friend);
@@ -45,8 +49,8 @@ test("design a kite, share it, open the link and reserve", async ({ page, contex
   await expect(friend.getByText("No se envió ningún dato, no se cobró nada")).toBeVisible();
   await expect(friend.locator(".done")).toContainText("2 × Grande, patrón Lucero");
   expect(sent).toEqual([]);
-  await friend.screenshot({ path: info.outputPath("done.png") });
   expect(problems).toEqual([]);
+  await theirs.close();
 });
 
 test("undo and redo walk through the design history", async ({ page }) => {
