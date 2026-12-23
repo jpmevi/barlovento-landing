@@ -1,0 +1,45 @@
+name: Live site
+
+# Visits the published page with no session, the way anyone would.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_URL: https://barlovento-landing.vercel.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Status and headers
+        run: |
+          for path in / /en /robots.txt /sitemap.xml /og-es.png /icon.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL$path"); echo "$code $path"; test "$code" = 200
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/nope")" = 404
+          curl -sI "$BASE_URL/" | tee /tmp/headers
+          for h in content-security-policy strict-transport-security x-content-type-options referrer-policy permissions-policy; do grep -qi "^$h:" /tmp/headers; done
+          ! grep -qi '^set-cookie:' /tmp/headers
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Lighthouse
+        run: |
+          for mode in mobile desktop; do
+            for path in / /en; do
+              args="--quiet --output=json --output-path=/tmp/lh.json"
+              [ "$mode" = desktop ] && args="$args --preset=desktop"
+              npx --yes lighthouse@13 "$BASE_URL$path" $args --chrome-flags="--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader"
+              node -e 'const r=require("/tmp/lh.json"),a=r.audits;console.log(process.argv[1],process.argv[2],...Object.values(r.categories).map(c=>c.title+" "+Math.round(c.score*100)),"LCP",a["largest-contentful-paint"].displayValue,"TBT",a["total-blocking-time"].displayValue,"CLS",a["cumulative-layout-shift"].displayValue)' $mode $path | tee -a "$GITHUB_STEP_SUMMARY"
+            done
+          done
